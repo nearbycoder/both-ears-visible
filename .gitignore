@@ -1,0 +1,9 @@
+.local/
+.cache/
+node_modules/
+.DS_Store
+*.dat
+*.log
+.env*
+dist/
+blood.lock.tmp*

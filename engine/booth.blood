@@ -1,0 +1,387 @@
+/// Both Ears Visible. One call to step is 1/120 second. No clock, imports,
+/// randomness or rendering here. A saved strip is reproducible from its input.
+namespace booth
+
+/// The complete running state, in one linear record, is shared with the camera.
+/// Coordinates are measured in the 600 by 580 section through the booth.
+/// Camera space has its origin on the bridge of Bev's nose.
+@repr(C)
+pub struct Game {
+    tick: f64 = 0.0
+    mode: f64 = 0.0
+    easy: f64 = 0.0
+    stage: f64 = 0.0
+    age: f64 = 0.0
+    phase: f64 = 0.0
+    timer: f64 = 0.0
+    bow: f64 = 0.0
+    curl: f64 = 0.0
+    tuck: f64 = 0.0
+    vb: f64 = 0.0
+    vc: f64 = 0.0
+    vt: f64 = 0.0
+    prev: f64 = 0.0
+    bow_catch: f64 = 0.0
+    curl_catch: f64 = 0.0
+    looped: f64 = 0.0
+    bow_lo: f64 = 0.0
+    bow_hi: f64 = 0.0
+    curl_lo: f64 = 0.0
+    curl_hi: f64 = 0.0
+    bow_ready: f64 = 0.0
+    curl_ready: f64 = 0.0
+    press: f64 = 0.0
+    pull: f64 = 0.0
+    vp: f64 = 0.0
+    seat_x: f64 = 0.0
+    seat_y: f64 = 0.0
+    vsx: f64 = 0.0
+    vsy: f64 = 0.0
+    next_x: f64 = 0.0
+    next_y: f64 = 0.0
+    wave: f64 = 0.0
+    swell: f64 = 0.0
+    drift: f64 = 0.0
+    sway: f64 = 0.0
+    tile: f64 = 0.0
+    dx: f64 = 0.0
+    dy: f64 = 0.0
+    roll: f64 = 0.0
+    face_x: f64 = 0.0
+    face_y: f64 = 0.0
+    zoom: f64 = 0.0
+    ear_lx: f64 = 0.0
+    ear_ly: f64 = 0.0
+    ear_rx: f64 = 0.0
+    ear_ry: f64 = 0.0
+    left: f64 = 0.0
+    right: f64 = 0.0
+    nose_x: f64 = 0.0
+    nose_y: f64 = 0.0
+    nose: f64 = 0.0
+    guide: f64 = 0.0
+    ox: f64 = 0.0
+    oy: f64 = 0.0
+    origin_roll: f64 = 0.0
+    origin_zoom: f64 = 0.0
+    blur: f64 = 0.0
+    fault: f64 = 0.0
+    sampled: f64 = 0.0
+    quality: f64 = 0.0
+    total: f64 = 0.0
+    flash: f64 = 0.0
+    hits: f64 = 0.0
+    snaps: f64 = 0.0
+    tip: f64 = 0.0
+}
+
+priv fn absf(x: f64) -> f64 { if x < 0.0 { -x } else { x } }
+priv fn sq(x: f64) -> f64 { x * x }
+priv fn flag(ok: bool) -> f64 { if ok { 1.0 } else { 0.0 } }
+priv fn bound(x: f64, low: f64, high: f64) -> f64 {
+    if x < low { low } else if x > high { high } else { x }
+}
+
+priv fn ease(h: f64) -> f64 {
+    let v = bound(h, 0.0, 1.0)
+    sq(v) * (3.0 - v * 2.0)
+}
+
+/// Small bounded angles, range reduced to [-pi/2, pi/2]. This keeps the lens
+/// and the waves deterministic even on targets without a math library.
+priv fn sine(angle: f64) -> f64 {
+    let x = angle
+    if x > 3.141592653589793 { x -= 6.283185307179586 }
+    if x < -3.141592653589793 { x += 6.283185307179586 }
+    if x > 1.570796326794897 { x = 3.141592653589793 - x }
+    if x < -1.570796326794897 { x = -3.141592653589793 - x }
+    let q = x * x
+    x * (1.0 - q * (0.16666666667 - q * (0.00833333333 - q * (0.0001984127 - q * (0.00000275573 - q * 0.00000002505)))))
+}
+
+priv fn seat_x(i: f64) -> f64 {
+    if i == 1.0 { 64.0 } else if i == 2.0 { 122.0 } else if i >= 3.0 { 58.0 } else { 0.0 }
+}
+
+priv fn seat_y(i: f64) -> f64 {
+    if i == 1.0 || i == 2.0 { -52.0 } else if i >= 3.0 { 76.0 } else { 0.0 }
+}
+
+priv fn position(mut g: Game) {
+    let stop = if g.phase == 5.0 { 0.0 } else { g.stage }
+    g.vsx = (g.vsx + 0.006 * (seat_x(stop) - g.seat_x)) * 0.884
+    g.vsy = (g.vsy + 0.006 * (seat_y(stop) - g.seat_y)) * 0.884
+    g.seat_x += g.vsx
+    g.seat_y += g.vsy
+    g.next_x = seat_x(g.stage + 1.0)
+    g.next_y = seat_y(g.stage + 1.0)
+    if g.mode == 1.0 {
+        // A half wave spans the three ticks and half the sweep. Fire near
+        // the horizon and the face crosses it again in the middle of the scan.
+        g.wave += 0.013997828225
+        if g.wave >= 6.283185307179586 { g.wave -= 6.283185307179586 }
+        g.swell = sine(g.wave)
+        g.drift = sine(g.wave + 1.570796326794897)
+        g.sway = g.swell * (27.0 + 3.0 * g.stage) * (1.0 - 0.23 * g.easy)
+    }
+}
+
+/// Damped springs expressed in turns per tick. The speed stops keep the
+/// painted brass catch bands reachable at both 60 and 30 rendered frames/s.
+priv fn spring(p: f64, v: f64, rest: f64, travel: f64, damping: f64) -> f64 {
+    bound((v + (rest - p) * 0.008) * damping, -travel, travel)
+}
+
+priv fn in_band(p: f64, low: f64, high: f64) -> bool {
+    high > 0.0 && p >= low && p <= high
+}
+
+priv fn markers(mut g: Game) {
+    g.bow_lo = 0.0
+    g.bow_hi = 0.0
+    g.curl_lo = 0.0
+    g.curl_hi = 0.0
+    let widen = g.easy * 0.115
+    if g.stage == 1.0 {
+        g.curl_lo = 0.315 - widen
+        g.curl_hi = 0.765 + widen
+    }
+    if g.stage == 2.0 && g.curl >= 0.80 {
+        g.bow_lo = 0.75 - widen
+        g.bow_hi = 1.1
+    }
+    if g.stage == 3.0 && g.looped == 0.0 {
+        g.bow_lo = 0.655 - widen
+        g.bow_hi = 0.925 + widen * 0.60
+        g.curl_lo = 0.205 - widen
+        g.curl_hi = 0.472 + widen
+    }
+    g.bow_ready = flag(in_band(g.bow, g.bow_lo, g.bow_hi))
+    g.curl_ready = flag(in_band(g.curl, g.curl_lo, g.curl_hi))
+}
+
+priv fn bends(mut g: Game, keys: i32) {
+    let a = keys & 1 != 0
+    let s = keys & 2 != 0
+    let d = keys & 4 != 0
+    let old = g.prev.to_i32()
+
+    // The hook passes around the rail when the third shot feeds out.
+    // The curl must unwind fully before either new rest can engage.
+    if g.looped > 0.0 && !s && g.curl < 0.105 {
+        g.looped = 0.0
+        g.vb -= 0.011
+    }
+    markers(mut g)
+    if a || (g.stage == 2.0 && g.curl < 0.60) { g.bow_catch = 0.0 }
+    if s { g.curl_catch = 0.0 }
+    if old & 1 != 0 && !a && g.bow_ready > 0.0 {
+        g.bow_catch = if g.stage == 2.0 { 0.913 } else { 0.785 + (g.bow - 0.79) * 0.095 }
+        g.vb *= 0.4
+    }
+    if old & 2 != 0 && !s && g.curl_ready > 0.0 {
+        let mid = if g.stage == 1.0 { 0.54 } else { 0.34 }
+        g.curl_catch = mid + (g.curl - mid) * 0.26
+        g.vc *= 0.45
+    }
+
+    let speed = 1.0 - g.easy * 0.34
+    let target_b = if a { 1.0 } else if g.looped > 0.0 { 0.91 } else { g.bow_catch }
+    let target_c = if s { 1.0 } else { g.curl_catch }
+    g.vb = spring(g.bow, g.vb, target_b, 0.011 * speed, if g.bow_catch > 0.0 { 0.88 } else { 0.91 })
+    g.vc = spring(g.curl, g.vc, target_c, 0.0102 * speed, if g.curl_catch > 0.0 { 0.89 } else { 0.915 })
+    g.vt = spring(g.tuck, g.vt, flag(d), 0.019 * speed, 0.917)
+    g.bow += g.vb
+    g.curl += g.vc
+    g.tuck += g.vt
+    // Padded wall. The spring gives a little under the shoulder.
+    if g.bow > 1.017 {
+        g.bow = 1.017
+        g.vb *= -0.29
+    }
+    if g.curl > 1.025 {
+        g.curl = 1.025
+        g.vc *= -0.25
+    }
+    if g.tuck > 1.055 {
+        g.tuck = 1.055
+        g.vt *= -0.31
+    }
+    if g.bow < 0.0 { g.bow = 0.0
+        g.vb = 0.0
+    }
+    if g.curl < 0.0 { g.curl = 0.0
+        g.vc = 0.0
+    }
+    if g.tuck < 0.0 { g.tuck = 0.0
+        g.vt = 0.0
+    }
+    markers(mut g)
+}
+
+priv fn bulb(mut g: Game, down: bool) {
+    // The weight of the bulb preloads the cable. Releasing it kicks upward.
+    if down && g.phase == 0.0 {
+        g.phase = 1.0
+        g.press = 0.0
+    }
+    if g.phase == 1.0 {
+        if down {
+            g.press = bound(g.press + 0.032, 0.0, 1.0)
+        } else {
+            g.phase = 2.0
+            g.timer = 195.0
+            g.vp -= 0.65 + g.press * 1.75
+            g.press = 0.0
+            g.fault = 0.0
+            g.blur = 0.0
+        }
+    }
+    g.vp = (g.vp + (g.press * 13.0 - g.pull) * 0.0047) * 0.957
+    g.pull += g.vp
+}
+
+priv fn project(mut g: Game) {
+    // Endpoint of the three bends. Bow folds an arc from the shoulders,
+    // curl doubles the neck back, tuck rotates the head about the jaw.
+    let lift = 1.0 - g.bow
+    let swivel = 1.0 - g.tuck
+    let lean = g.drift * 8.0
+    g.dx = g.seat_x - 264.0 * sq(lift) - g.curl * 118.0 + swivel * g.bow * 55.0 + lean
+    g.dy = g.seat_y - 504.0 * lift + g.curl * 96.0 + swivel * g.bow * 48.0 + g.pull + g.sway
+    g.roll = 2.86 * swivel * g.bow - 0.22 * lift * g.tuck - 0.047 * g.curl + 0.07 * g.swell + 0.0022 * g.pull
+    let sn = sine(g.roll)
+    let cs = sine(g.roll + 1.570796326794897)
+    // When the stool slides forward the left nostril can touch the glass.
+    // Move the optical centre onto it as the muzzle approaches the lens.
+    // Markers, contact sheet and viewfinder all use this same projection.
+    let near = ease((g.dx - 58.0) / 60.0) * ease((135.0 - absf(g.dy)) / 66.0) * ease((0.63 - absf(g.roll)) / 0.48)
+    g.zoom = 1.0 + 7.0 * near
+    g.face_x = g.dx * (1.0 - near) + (20.7 * cs + 30.0 * sn) * g.zoom * near
+    g.face_y = g.dy * (1.0 - near) + (20.7 * sn - 30.0 * cs) * g.zoom * near
+    g.ear_lx = g.face_x + g.zoom * (-119.0 * cs + 32.0 * sn)
+    g.ear_ly = g.face_y + g.zoom * (-119.0 * sn - 32.0 * cs)
+    g.ear_rx = g.face_x + g.zoom * (119.0 * cs + 32.0 * sn)
+    g.ear_ry = g.face_y + g.zoom * (119.0 * sn - 32.0 * cs)
+    g.nose_x = g.face_x - 40.0 * sn * g.zoom
+    g.nose_y = g.face_y + 40.0 * cs * g.zoom
+    if g.tile > 0.0 { g.tile -= 1.0 }
+    if g.dy < -201.0 && g.dy > -220.0 && g.vb < -0.006 && g.tile < 10.0 && g.phase != 5.0 {
+        g.tile = 306.0
+        g.hits += 1.0
+    }
+}
+
+/// Exactly the same ellipse, ear tips and pair of nose marks as the finder.
+priv fn inspect(mut g: Game) {
+    g.left = flag(sq(g.ear_lx / 148.0) + sq((g.ear_ly + 7.0) / 126.0) <= 1.0)
+    g.right = flag(sq(g.ear_rx / 148.0) + sq((g.ear_ry + 7.0) / 126.0) <= 1.0)
+    g.nose = flag(absf(g.nose_x) <= 25.0 && absf(g.nose_y - 40.0) <= 25.0)
+    g.guide = if g.dy < -199.0 && g.tile > 0.0 { 5.0 }
+        else if g.dy < -195.0 { 1.0 }
+        else if g.looped > 0.0 { 6.0 }
+        else if absf(g.roll) > 0.26 { 7.0 }
+        else if g.zoom >= 4.5 { 3.0 }
+        else if g.left * g.right == 0.0 { 2.0 }
+        else if g.nose == 0.0 { 3.0 }
+        else { 0.0 }
+}
+
+/// This is the floor clerk's observation, not a separate solution checked on
+/// exposure. A moving player can enter the finder from either side.
+priv fn advise(g: Game) -> f64 {
+    if g.phase == 3.0 { return 12.0 }
+    if g.looped > 0.0 { return 7.0 }
+    if g.guide == 0.0 { return if g.phase == 1.0 { 10.0 } else { 9.0 } }
+    if g.bow < 0.50 { return 1.0 }
+    if g.tuck < 0.82 { return 2.0 }
+    if g.stage == 0.0 && g.curl > 0.15 { return 3.0 }
+    if g.stage == 1.0 && g.curl_catch == 0.0 { return 4.0 }
+    if g.stage == 2.0 {
+        if g.curl < 0.80 { return 5.0 }
+        if g.bow_catch == 0.0 { return 6.0 }
+    }
+    if g.stage == 3.0 {
+        if g.bow_catch == 0.0 { return 8.0 }
+        if g.curl_catch == 0.0 { return 4.0 }
+    }
+    if g.mode == 1.0 { return 11.0 }
+    0.0
+}
+
+priv fn expose(mut g: Game) {
+    g.sampled = 0.0
+    if g.phase == 2.0 {
+        g.timer -= 1.0
+        if g.timer == 0.0 {
+            g.phase = 3.0
+            g.timer = 60.0
+            g.ox = g.nose_x
+            g.oy = g.nose_y
+            g.origin_roll = g.roll
+            g.origin_zoom = g.zoom
+            g.quality = 0.0
+        }
+    }
+    if g.phase != 3.0 { return }
+    // Integrate a full half second. A single missing ear spoils the strip.
+    let limit = if g.mode == 1.0 { 34.0 } else { 14.0 }
+    let distance = sq(g.ox - g.nose_x) + sq(g.oy - g.nose_y) + sq(88.0 * (g.origin_roll - g.roll))
+    if distance > g.blur { g.blur = distance }
+    if g.guide != 0.0 && g.fault == 0.0 { g.fault = g.guide }
+    if distance > sq(limit) && g.fault == 0.0 { g.fault = 4.0 }
+    if g.guide == 5.0 { g.fault = 5.0 }
+    g.quality += bound(100.0 - 0.035 * (sq(g.nose_x) + sq(g.nose_y - 40.0)) - 0.011 * distance - 45.0 * absf(g.roll), 0.0, 100.0) / 60.0
+    if g.timer == 30.0 { g.sampled = 1.0 }
+    g.timer -= 1.0
+    if g.timer > 0.0 { return }
+    g.snaps += 1.0
+    g.flash = 26.0
+    g.age = 0.0
+    g.bow_catch = 0.0
+    g.curl_catch = 0.0
+    if g.fault != 0.0 {
+        g.phase = 5.0
+        g.looped = 0.0
+        return
+    }
+    g.total += g.quality
+    g.stage += 1.0
+    if g.stage == 4.0 {
+        g.phase = 6.0
+    } else {
+        g.phase = 0.0
+        if g.stage == 3.0 { g.looped = 1.0 }
+    }
+}
+
+@export("layout")
+pub fn layout() -> i32 { 1 }
+
+@export("boot")
+pub fn boot(mut g: Game, mode: i32, easy: i32) {
+    g = Game { mode: flag(mode == 1), easy: flag(easy != 0) }
+    position(mut g)
+    project(mut g)
+    inspect(mut g)
+    g.tip = 1.0
+}
+
+@export("step")
+pub fn step(mut g: Game, keys: i32) { advance(mut g, keys) }
+
+priv fn advance(mut g: Game, keys: i32) {
+    if g.flash > 0.0 { g.flash -= 1.0 }
+    if g.phase == 6.0 { return }
+    g.tick += 1.0
+    g.age += 1.0
+    let input = if g.phase == 5.0 { 0 } else { keys & 15 }
+    position(mut g)
+    bends(mut g, input)
+    bulb(mut g, input & 8 != 0)
+    project(mut g)
+    inspect(mut g)
+    expose(mut g)
+    g.prev = input.to_f64()
+    g.tip = advise(g)
+}

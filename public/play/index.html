@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#173f40" />
+    <title>Play Both Ears Visible · Passport booth</title>
+    <meta
+      name="description"
+      content="Fold a giraffe through a passport photo booth. Get four clear frames in a row to catch the flight to Bell Island."
+    />
+    <meta property="og:title" content="Play Both Ears Visible" />
+    <meta
+      property="og:description"
+      content="One giraffe, four passport photos and an unforgiving stool."
+    />
+    <meta
+      property="og:image"
+      content="https://nearbycoder.github.io/both-ears-visible/media/cover.jpg"
+    />
+    <link rel="icon" href="../art/mark.svg" />
+    <link rel="preload" as="font" href="../fonts/lilita-one.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="../fonts/barlow-condensed.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../stock.css" />
+    <link rel="stylesheet" href="./cabinet.css" />
+    <script type="module" src="./game.js"></script>
+  </head>
+  <body>
+    <div id="space">
+      <main id="machine" aria-label="Both Ears Visible" tabindex="-1">
+        <header>
+          <div class="brand"><span data-icon="camera"></span><span>Both Ears Visible</span></div>
+          <div id="readout">
+            <div id="count">01 / 04</div>
+            <h1 id="seat">Front &amp; centre</h1>
+          </div>
+          <nav aria-label="Booth controls">
+            <button
+              data-page="help"
+              aria-label="How to play"
+              title="How to play (H)"
+              data-icon="help"
+            ></button>
+            <button
+              data-page="album"
+              aria-label="Photo album"
+              title="Photo album (G)"
+              data-icon="album"
+            ></button>
+            <button
+              data-press="sound"
+              aria-label="Mute"
+              title="Toggle sound (M)"
+              data-icon="audio"
+            ></button>
+            <button
+              data-page="menu"
+              aria-label="Pause and settings"
+              title="Pause (Esc)"
+              data-icon="pause"
+            ></button>
+          </nav>
+        </header>
+        <div class="well" id="cutaway">
+          <canvas
+            id="booth"
+            width="600"
+            height="580"
+            role="img"
+            aria-label="Bev the giraffe inside the passport photo booth"
+          ></canvas>
+          <div class="drape"></div>
+          <div class="drape"></div>
+        </div>
+        <div class="well" id="lens">
+          <canvas
+            id="finder"
+            width="380"
+            height="430"
+            role="img"
+            aria-label="Live passport viewfinder with ear and nose guides"
+          ></canvas>
+        </div>
+        <div id="tip" role="status" aria-live="polite">
+          <span class="lamp"></span>
+          <div>
+            <strong id="advice">Check your seat</strong
+            ><span id="detail">Four sharp photos on one strip.</span>
+          </div>
+        </div>
+        <aside id="slot" aria-label="Photo strip">
+          <div class="slot-mouth"></div>
+          <canvas
+            id="strip"
+            width="300"
+            height="1152"
+            role="img"
+            aria-label="Four blank frames"
+          ></canvas>
+          <div class="ticketno">SERIES 04</div>
+        </aside>
+        <div id="controls" role="group" aria-label="Bends and shutter">
+          <button class="pad" data-bit="1">
+            <b>A</b><span>Bow</span>
+            <div class="meter"><i></i><u></u></div>
+          </button>
+          <button class="pad" data-bit="2">
+            <b>S</b><span>Curl</span>
+            <div class="meter"><i></i><u></u></div>
+          </button>
+          <button class="pad" data-bit="4">
+            <b>D</b><span>Tuck</span>
+            <div class="meter"><i></i><u></u></div>
+          </button>
+          <button class="pad" data-bit="8">
+            <b>Space</b><span>Shutter</span><i data-icon="camera"></i>
+          </button>
+        </div>
+        <div id="intercom">
+          <img src="../art/mabel.webp" alt="" draggable="false" />
+          <div id="captions">
+            <label id="speaker">Mabel · Passport control</label>
+            <p id="caption" aria-live="polite">One strip. Four sharp photos. Both ears visible.</p>
+          </div>
+        </div>
+        <i class="bolt"></i><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i>
+      </main>
+    </div>
+    <dialog id="paper" aria-labelledby="heading"></dialog>
+    <div id="loading">Warming up the flash…</div>
+    <noscript>This booth needs JavaScript and WebAssembly to develop your photos.</noscript>
+  </body>
+</html>

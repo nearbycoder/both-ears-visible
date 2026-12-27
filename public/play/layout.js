@@ -1,0 +1,2 @@
+// Generated from engine/booth.blood by tools/layout.mjs
+export const FIELDS = 'tick mode easy stage age phase timer bow curl tuck vb vc vt prev bow_catch curl_catch looped bow_lo bow_hi curl_lo curl_hi bow_ready curl_ready press pull vp seat_x seat_y vsx vsy next_x next_y wave swell drift sway tile dx dy roll face_x face_y zoom ear_lx ear_ly ear_rx ear_ry left right nose_x nose_y nose guide ox oy origin_roll origin_zoom blur fault sampled quality total flash hits snaps tip'.split(' ');
