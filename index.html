@@ -270,13 +270,21 @@
         <h2 id="movie-title">Both Ears Visible · Trailer</h2>
         <button class="round close" aria-label="Close trailer"><span data-icon="close"></span></button>
       </header>
-      <video controls playsinline preload="none" poster="./media/poster.jpg" width="1280" height="720">
-        <source src="./media/trailer.mp4" type="video/mp4" />
+      <video
+        aria-label="Both Ears Visible gameplay trailer, 720p"
+        controls
+        playsinline
+        preload="none"
+        poster="./media/poster.jpg"
+        width="1280"
+        height="720"
+      >
+        <source src="./media/trailer-720.mp4" type="video/mp4" />
         <track kind="captions" label="English" srclang="en" src="./media/trailer.vtt" default />
         <a href="./media/trailer.mp4">Open the video file</a>
       </video>
       <div class="media-links">
-        <a href="./media/trailer.mp4" download>Download video</a>
+        <a href="./media/trailer.mp4" download>Download original (1080p)</a>
         <a href="./media/trailer.vtt" download>Captions</a>
         <a href="./media/transcript.html">Descriptive transcript</a>
       </div>
