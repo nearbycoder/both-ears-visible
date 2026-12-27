@@ -1,0 +1,125 @@
+@font-face {
+  font-family: Lilita;
+  src: url(./fonts/lilita-one.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Station;
+  src: url(./fonts/barlow-condensed.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(./fonts/dm-sans.woff2) format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Code;
+  src: url(./fonts/space-mono.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --paper: #ffecc0;
+  --warm: #fff5d9;
+  --ink: #351b28;
+  --red: #d8381c;
+  --lemon: #ffc037;
+  --mint: #7ec6b7;
+  --petrol: #11494b;
+  --teal: #146967;
+  --green: #baf871;
+  --brand: Lilita, Impact, sans-serif;
+  --label: Station, 'Arial Narrow', sans-serif;
+  --body: DM, system-ui, sans-serif;
+  --mono: Code, monospace;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+button,
+dialog,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+body {
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 560;
+}
+input,
+button,
+a {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button {
+  border: none;
+  cursor: pointer;
+  background: transparent;
+}
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.1em;
+}
+button:disabled {
+  cursor: default;
+}
+button svg,
+a svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+:focus-visible {
+  outline: 3px solid #087e90;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 5px #fff5d9;
+}
+::selection {
+  background: #ec5638;
+  color: white;
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
