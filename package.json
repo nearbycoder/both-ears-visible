@@ -16,7 +16,8 @@
     "format": "prettier --write \"public/**/*.{css,js,html}\" \"tools/*.mjs\" \"tests/*.mjs\" \"production/trailer/*.mjs\"",
     "photos": "node tools/photos.mjs && node production/trailer/cards.mjs",
     "trailer": "node production/trailer/cards.mjs && node production/trailer/capture.mjs && node production/trailer/mix.mjs && node production/trailer/edit.mjs",
-    "verify": "node tools/verify-site.mjs"
+    "verify": "node tools/verify-site.mjs",
+    "qa:live": "node tests/live.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",

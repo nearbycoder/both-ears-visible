@@ -222,7 +222,8 @@ try {
   assert.equal(check[1][0], 200);
   assert.match(check[1][1], /^text\/vtt/i);
   assert.equal(check[2][0], 200);
-  assert.match(check[2][1], /^audio\/mpeg/i);
+  assert.match(check[2][1], /^audio\/(mpeg|mp3)(?:;|$)/i);
+  assert.equal(check[2][2], (await readFile('public/sound/mabel/ceiling.mp3')).length);
   note('cross-origin MP4 byte range, VTT and Mabel sample');
   console.log(checks.length + ' site checks complete');
 } finally {

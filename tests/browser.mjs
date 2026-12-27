@@ -15,9 +15,10 @@ const report = (name, test, ok = true) => {
   console.log(line);
 };
 
-async function save(item, action = 'save') {
-  const event = item.page.waitForEvent('download', { timeout: 6000 });
+async function save(item, action = 'save', afterClick) {
+  const event = item.page.waitForEvent('download', { timeout: 15000 });
   await item.click('[data-action="' + action + '"]');
+  await afterClick?.();
   const download = await event;
   const output = dir + '/' + item.type + '-' + download.suggestedFilename();
   await download.saveAs(output);
@@ -79,6 +80,14 @@ try {
     );
     await snap(type + '-win', 1280);
     if (type === 'mouse') await save(s);
+    // Withhold the family photograph until a thumb has actually tapped Save.
+    // A late response must neither move the button nor drop the download.
+    const photo = Promise.withResolvers();
+    if (type === 'touch')
+      await page.route('**/art/home.webp', async route => {
+        await photo.promise;
+        await route.continue();
+      });
     await select('memory');
     assert.equal(await screen(), 'memory');
     if (type === 'keyboard' || type === 'touch') await snap(type + '-memory');
@@ -88,8 +97,22 @@ try {
     await page.waitForTimeout(320);
     await select('together');
     assert.equal(await screen(), 'arrival');
+    if (type === 'touch') {
+      await page
+        .locator('#paper .card')
+        .evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)).then(() => true));
+      const target = page.locator('[data-action="download-family"]');
+      const before = await target.boundingBox();
+      assert.equal(await page.locator('#home-photo').evaluate(img => img.complete), false);
+      await save(s, 'download-family', async () => {
+        assert.equal(await target.getAttribute('aria-busy'), 'true');
+        photo.resolve();
+      });
+      const after = await target.boundingBox();
+      assert(Math.abs(after.y - before.y) < 1, 'photo changed the Save button position');
+      report(type, 'late photograph held the Save button steady');
+    }
     await snap(type + '-arrival');
-    if (type === 'touch') await save(s, 'download-family');
     if (type === 'pad') {
       await s.pad(13);
       await select();

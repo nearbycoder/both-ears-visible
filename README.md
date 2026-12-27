@@ -62,9 +62,12 @@ npx playwright install chromium firefox webkit
 npm run qa:all
 ENGINE=firefox npm run qa:all
 ENGINE=webkit npm run qa:all
+npm run qa:live
 ```
 
 Use Playwright's platform dependencies and H.264/AAC support for video playback. The game suite uses the shipping page and its ordinary keyboard, pointer and gamepad input paths. It controls the display clock from outside the page so it can exercise exact catch and shutter timings. The site suite uses a real clock, including for the embedded game test. Browser screenshots and downloads go to `.local/qa/` by default. Set `ARTIFACTS` to change that path.
+
+The extra `qa:live` playthrough uses the browser's normal clock. It loses a strip, retries and clears the airport using the visible indicators, first on the keyboard and then with touch events. Run it without other heavy jobs on the same machine, as a stalled browser can miss a timed release.
 
 Check deployed assets and gameplay in fresh browser contexts with a trailing slash on the site URL.
 
