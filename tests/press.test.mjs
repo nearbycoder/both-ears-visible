@@ -6,6 +6,7 @@ import { resolve, dirname } from 'node:path';
 import { lines } from '../public/play/lines.js';
 
 const file = 'public/media/trailer.mp4';
+const web = 'public/media/trailer-720.mp4';
 const probe = path =>
   JSON.parse(
     execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', path], {
@@ -34,10 +35,71 @@ test('movie is fast-start AVC/AAC with matching picture and stereo sound duratio
   for (const x of forbidden) assert(!Object.values(format.tags).some(v => v.includes(x)));
 });
 
+test('720p stream keeps the original timeline, AAC packets and one external caption track', () => {
+  const { streams, format } = probe(web);
+  assert.deepEqual(
+    streams.map(s => s.codec_type),
+    ['video', 'audio']
+  );
+  const [v, a] = streams;
+  assert.deepEqual([v.codec_name, v.width, v.height, v.pix_fmt], ['h264', 1280, 720, 'yuv420p']);
+  assert.deepEqual([v.avg_frame_rate, v.nb_frames, +v.start_time, +v.duration], ['24/1', '1104', 0, 46]);
+  assert.deepEqual(
+    [a.codec_name, a.channels, a.sample_rate, +a.start_time, +a.duration],
+    ['aac', 2, '48000', 0, 46]
+  );
+  assert.equal(+format.duration, 46);
+  const audioHash = path =>
+    execFileSync(
+      'ffmpeg',
+      ['-v', 'error', '-i', path, '-map', '0:a:0', '-c:a', 'copy', '-f', 'hash', '-hash', 'sha256', '-'],
+      { encoding: 'utf8' }
+    );
+  assert.equal(audioHash(web), audioHash(file), 'AAC must be stream copied');
+  const bytes = read(web);
+  assert(bytes.indexOf('moov') > 0 && bytes.indexOf('moov') < bytes.indexOf('mdat'));
+  assert(bytes.length < 16_000_000);
+  assert(+v.bit_rate >= 2_000_000 && +v.bit_rate <= 2_400_000);
+  const { packets } = JSON.parse(
+    execFileSync('ffprobe', [
+      '-v',
+      'error',
+      '-select_streams',
+      'v:0',
+      '-show_packets',
+      '-show_entries',
+      'packet=pts,duration,size,flags',
+      '-of',
+      'json',
+      web,
+    ])
+  );
+  const frame = Number(v.time_base.split('/')[1]) / 24;
+  assert.equal(packets.length, 1104);
+  const ordered = packets.toSorted((a, b) => a.pts - b.pts);
+  let lastKey = -Infinity;
+  for (const [i, p] of ordered.entries()) {
+    assert.equal(p.pts, i * frame);
+    assert.equal(p.duration, frame);
+    if (p.flags.includes('K')) lastKey = i;
+    assert(i - lastKey < 48, 'More than two seconds between keyframes at frame ' + i);
+  }
+  // Measure overlapping windows in transmission order, including hard cuts.
+  let windowBits = 0,
+    peak = 0;
+  for (const [i, p] of packets.entries()) {
+    windowBits += 8 * p.size;
+    if (i >= 24) windowBits -= 8 * packets[i - 24].size;
+    peak = Math.max(peak, windowBits);
+  }
+  assert(peak < 3_000_000, 'Peak video bits over 24 frames: ' + peak);
+});
+
 test('English timed text preserves every spoken word, remains readable and fits the movie', () => {
   const text = read('public/media/trailer.vtt', 'utf8');
   const [intro, ...blocks] = text.trim().split(/\n\n/);
   assert.equal(intro, 'WEBVTT');
+  assert.equal(blocks.length, 23);
   let end = 0;
   const parse = stamp => stamp.split(':').reduce((t, n) => 60 * t + Number(n), 0);
   const spoken = [];

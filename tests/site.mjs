@@ -44,10 +44,24 @@ async function media(page) {
     width: v.videoWidth,
     height: v.videoHeight,
     length: v.duration,
+    source: v.currentSrc,
+    tracks: v.textTracks.length,
+    track: v.querySelector('track').src,
+    mode: v.textTracks[0].mode,
     captions: v.textTracks[0].cues.length,
+    controls: v.controls && v.hasAttribute('playsinline'),
   }));
-  assert.equal(info.width, 1920);
-  assert.equal(info.height, 1080);
+  assert.equal(info.width, 1280);
+  assert.equal(info.height, 720);
+  assert.equal(info.source, root + 'media/trailer-720.mp4');
+  assert(info.controls);
+  assert.equal(info.tracks, 1);
+  assert.equal(info.track, root + 'media/trailer.vtt');
+  assert.equal(info.mode, 'showing');
+  const original = box.getByRole('link', { name: 'Download original (1080p)' });
+  assert(await original.isVisible());
+  assert.equal(await original.evaluate(a => a.href), root + 'media/trailer.mp4');
+  assert(await original.evaluate(a => a.hasAttribute('download')));
   assert(Math.abs(info.length - 46) < 0.1);
   assert.equal(info.captions, 23);
   await v.evaluate(video => {
@@ -166,11 +180,24 @@ try {
         [1024, 768],
       ]) {
         await page.setViewportSize({ width: w, height: h });
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForTimeout(180);
-        const dims = await onScreen(page);
-        assert(dims.width <= w, w + ' horizontal overflow');
-        assert(dims.cta < h, w + ' primary button below window');
+        // WebKit can update innerWidth before recalculating viewport units.
+        // Verify the whole button and the page fit after the new layout.
+        await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+        await page.waitForFunction(
+          ([w, h]) => {
+            const button = document.getElementById('play').getBoundingClientRect();
+            return (
+              innerWidth === w &&
+              innerHeight === h &&
+              scrollY === 0 &&
+              document.documentElement.scrollWidth <= w &&
+              button.top >= 0 &&
+              button.bottom < h
+            );
+          },
+          [w, h],
+          { timeout: 3000 }
+        );
         await page.screenshot({ path: dir + '/front-' + w + '.jpg' });
       }
     }
@@ -214,17 +241,21 @@ try {
     };
     return Promise.all([
       request('media/trailer.mp4', { Range: 'bytes=0-1023' }),
+      request('media/trailer-720.mp4', { Range: 'bytes=0-1023' }),
+      request('media/trailer-720.mp4', { Range: 'bytes=8388608-8389631' }),
       request('media/trailer.vtt'),
       request('sound/mabel/ceiling.mp3'),
     ]);
   }, root);
-  assert.deepEqual(check[0], [206, 'video/mp4', 1024]);
-  assert.equal(check[1][0], 200);
-  assert.match(check[1][1], /^text\/vtt/i);
-  assert.equal(check[2][0], 200);
-  assert.match(check[2][1], /^audio\/(mpeg|mp3)(?:;|$)/i);
-  assert.equal(check[2][2], (await readFile('public/sound/mabel/ceiling.mp3')).length);
-  note('cross-origin MP4 byte range, VTT and Mabel sample');
+  const [master, light, seek, vtt, sample] = check;
+  for (const response of [master, light, seek]) assert.deepEqual(response, [206, 'video/mp4', 1024]);
+  assert.equal(vtt[0], 200);
+  assert.match(vtt[1], /^text\/vtt/i);
+  assert.equal(vtt[2], (await readFile('public/media/trailer.vtt')).length);
+  assert.equal(sample[0], 200);
+  assert.match(sample[1], /^audio\/(mpeg|mp3)(?:;|$)/i);
+  assert.equal(sample[2], (await readFile('public/sound/mabel/ceiling.mp3')).length);
+  note('cross-origin 720p and original MP4 byte ranges, VTT and Mabel sample');
   console.log(checks.length + ' site checks complete');
 } finally {
   await browser.close();

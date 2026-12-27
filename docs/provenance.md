@@ -39,6 +39,8 @@ Final clips were trimmed, levelled and encoded for web playback. Both game score
 
 The [camera](../production/trailer/capture.mjs) records the unmodified browser game at five simulation steps per movie frame. A near miss and a full recovery are performed through keyboard input. The second strip is condensed between shots. The [edit](../production/trailer/edit.mjs) sets the cuts and reframes the camera negative. [The mix](../production/trailer/mix.mjs) places the voice, music and effects. The English [captions](../public/media/trailer.vtt) and [descriptive transcript](../public/media/transcript.html) are available separately.
 
+The [720p web edition](../public/media/trailer-720.mp4) is a two-pass [FFmpeg transcode](../production/trailer/stream.mjs) of the released 1080p trailer. It uses the same cut, AAC audio and WebVTT captions.
+
 ## Third-party notices
 
 - [Blood](https://blood-lang.org/) 0.0.24 compiled the simulation. Its WebAssembly runtime carries the [Anomaly MIT notice](../public/licenses/Blood-MIT.txt).

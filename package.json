@@ -1,6 +1,6 @@
 {
   "name": "both-ears-visible",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A giraffe, four passport photos, and one very small booth.",
   "type": "module",
   "private": true,
@@ -11,11 +11,13 @@
     "test": "bash tools/blood test --engine native && node --test tests/*.test.mjs",
     "qa": "node tests/browser.mjs && node tests/options.mjs",
     "qa:site": "node tests/site.mjs",
+    "qa:stream": "node tests/stream.mjs",
     "qa:all": "npm run qa && npm run qa:site",
     "check": "bash tools/blood check && bash tools/blood lint",
     "format": "prettier --write \"public/**/*.{css,js,html}\" \"tools/*.mjs\" \"tests/*.mjs\" \"production/trailer/*.mjs\"",
     "photos": "node tools/photos.mjs && node production/trailer/cards.mjs",
     "trailer": "node production/trailer/cards.mjs && node production/trailer/capture.mjs && node production/trailer/mix.mjs && node production/trailer/edit.mjs",
+    "trailer:web": "node production/trailer/stream.mjs",
     "verify": "node tools/verify-site.mjs",
     "qa:live": "node tests/live.mjs"
   },

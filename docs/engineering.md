@@ -35,11 +35,12 @@ The [package declaration](../engine/package.blood) exposes `boot`, `step` and `l
 
 ## Rehearsals and tests
 
-- `npm test` runs three native Blood cases, 14 tests on the actual WebAssembly binary and four media and delivery checks. The tests call the exported functions directly, try every static bend chord, test the catch edges, rescue a countdown, lose the fourth frame to the ceiling and complete both routes with both catch settings.
+- `npm test` runs three native Blood cases, 14 tests on the actual WebAssembly binary and five media and delivery checks. The tests call the exported functions directly, try every static bend chord, test the catch edges, rescue a countdown, lose the fourth frame to the ceiling and complete both routes with both catch settings.
 - `npm run qa` drives the live HTML controls with Playwright. [The driver](../tests/driver.mjs) supplies a controllable display clock and a standard Gamepad API fixture. It never writes a verdict or advances a seat. Keyboard, mouse, touchscreen events and gamepad buttons each complete the airport and the ferry. It also checks a PNG export, album, menus, rejected strips, retries, settings, denied storage, the one-strip challenge and restoring a live exposure.
 - The touch test holds back the reunion image until after a tap on Save. The print must download at 1536 × 1280 without shifting the button as the image loads.
 - `npm run qa:live` uses the browser's own clock to reject a strip, retry and clear all four positions with keyboard and touch. It reacts to the visible bend indicators and the green light. The player deliberately overshoots the last bow, lets the spring unwind, checks that all three earlier photos are safe, and catches the rail again.
 - `npm run qa:site` checks the hero, sunrise, spoken samples, gallery, practice lens, trailer playback and seeking, active captions, six viewport sizes, a cross-origin iframe with blocked storage and byte-range delivery. The module loaded by the frame must match the compiled file.
+- `npm run qa:stream` taps Watch trailer in a fresh 390 × 844 Chromium viewport with an empty cache. Chromium limits the whole page to 512 KiB/s with 90 ms latency. The player must reach the end without another wait after playback starts, decode unmuted audio, and show all 23 cues from exactly one track. The test reports startup time and dropped frames. Set `SITE=https://nearbycoder.github.io/both-ears-visible/` to exercise the public site.
 - `npm run verify` visits all non-hidden files from the public directory and checks their SHA-256 digests. Pass a base URL in `SITE` to test the deployment. The script also checks the WebAssembly MIME type and public cross-origin access to the trailer, captions and featured voice line.
 
 The release was exercised in Chromium, Firefox and WebKit on Linux. Touchscreens and controller input were simulated through browser APIs. This does not cover physical hardware, mobile Safari itself, browser-specific gamepad pairing, individual platform audio policies or every combination of screen cutouts.
@@ -56,6 +57,14 @@ npm run trailer
 [The camera](../production/trailer/capture.mjs) takes 1,014 full 2560 × 1440 frames while the player performs ordinary inputs. It runs the 120 Hz simulation five ticks per movie frame, synchronising the CSS clock for slower capture machines. The silent booth setting leaves room for the trailer's own sound and caption mix. The first strip records scores of 100, 99 and 96 followed by a tile. The recovery scores 100, 99, 96 and 95. A separate title card fills the last 90 frames.
 
 [The edit](../production/trailer/edit.mjs) lists the cuts and crops. [The mix](../production/trailer/mix.mjs) ducks the score around nine Mabel lines, places booth effects on the game events and loudness-normalises the mix. The 46-second release is 1920 × 1080 at 24 fps with stereo AAC at 48 kHz, approximately −16 LUFS integrated and −1.9 dBTP. The MP4 index precedes the media payload for progressive playback. The WebVTT file and descriptive transcript are edited text assets. Encoded bytes may vary across browser, graphics, font and FFmpeg versions.
+
+## Web trailer
+
+Use `npm run trailer:web` to make [the 720p stream](../public/media/trailer-720.mp4) from [the original movie](../public/media/trailer.mp4). The [encoder](../production/trailer/stream.mjs) runs two passes of libx264 with Lanczos downscaling, H.264 High Level 3.1, YUV 4:2:0 and a front-loaded MP4 index. It budgets fewer bits for the opening ticket while the poster loads. The picture keeps all 1,104 frames at 24 fps. Keyframes follow the edit with extra stops in long shots, never more than two seconds apart.
+
+The 1.0.1 web edition is 12,981,390 bytes, about 65% smaller than the 1080p download. Video averages 2.06 Mbps and peaks at 2.85 Mbps over a rolling 24-frame window in decoding order. Including audio and the container, the whole file averages 2.26 Mbps. The encoder uses one video thread to keep the rate control decisions repeatable on the same FFmpeg build.
+
+The stereo AAC packets are copied intact. Both editions use [the same English WebVTT](../public/media/trailer.vtt) and have no internal subtitle stream. The [media tests](../tests/press.test.mjs) check the AAC hash, frame timestamps, keyframe spacing, overlapping one-second bitrate windows and cue readability. The player enables the external track on the first showing and retains the viewer’s choice on reopening.
 
 ## Static hosting and embedding
 

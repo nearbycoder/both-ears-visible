@@ -4,7 +4,7 @@
 
 **A giraffe has a flight to catch. The photo booth was built for humans.**
 
-[Play in your browser](https://nearbycoder.github.io/both-ears-visible/play/) · [Visit the booth](https://nearbycoder.github.io/both-ears-visible/) · [Watch the 46-second trailer](https://nearbycoder.github.io/both-ears-visible/media/trailer.mp4) · [Captions](https://nearbycoder.github.io/both-ears-visible/media/trailer.vtt) · [Transcript](https://nearbycoder.github.io/both-ears-visible/media/transcript.html)
+[Play in your browser](https://nearbycoder.github.io/both-ears-visible/play/) · [Visit the booth](https://nearbycoder.github.io/both-ears-visible/) · [46-second trailer](https://nearbycoder.github.io/both-ears-visible/media/trailer-720.mp4) · [1080p original](https://nearbycoder.github.io/both-ears-visible/media/trailer.mp4) · [Captions](https://nearbycoder.github.io/both-ears-visible/media/trailer.vtt) · [Transcript](https://nearbycoder.github.io/both-ears-visible/media/transcript.html)
 
 Bev needs four sharp passport photos on one strip before she can fly home to Bell Island. The stool moves after every flash. The passport officer, Mabel, knows more about those ears than she lets on.
 
@@ -68,6 +68,8 @@ npm run qa:live
 Use Playwright's platform dependencies and H.264/AAC support for video playback. The game suite uses the shipping page and its ordinary keyboard, pointer and gamepad input paths. It controls the display clock from outside the page so it can exercise exact catch and shutter timings. The site suite uses a real clock, including for the embedded game test. Browser screenshots and downloads go to `.local/qa/` by default. Set `ARTIFACTS` to change that path.
 
 The extra `qa:live` playthrough uses the browser's normal clock. It loses a strip, retries and clears the airport using the visible indicators, first on the keyboard and then with touch events. Run it without other heavy jobs on the same machine, as a stalled browser can miss a timed release.
+
+The site plays the 720p trailer by default. Use the native video controls to pause, seek, adjust sound or toggle captions. **Download original (1080p)** saves the full film. Run `npm run qa:stream` to test the whole 46-second playback with an empty Chromium cache, 512 KiB/s bandwidth and 90 ms latency. Run `npm run trailer:web` to rebuild just the 720p edition from the checked-in original using FFmpeg.
 
 Check deployed assets and gameplay in fresh browser contexts with a trailing slash on the site URL.
 

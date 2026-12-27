@@ -15,7 +15,12 @@ async function visit(dir = '') {
     else files.push(path);
   }
 }
-const crossOrigin = new Set(['media/trailer.mp4', 'media/trailer.vtt', 'sound/mabel/ceiling.mp3']);
+const crossOrigin = new Set([
+  'media/trailer-720.mp4',
+  'media/trailer.mp4',
+  'media/trailer.vtt',
+  'sound/mabel/ceiling.mp3',
+]);
 const fingerprint = bytes => createHash('sha256').update(bytes).digest('hex');
 let bytes = 0;
 try {
