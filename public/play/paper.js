@@ -82,7 +82,9 @@ function welcome(app) {
     '</div></div></div></div>' +
     '<div class="ticketfoot"><span>' +
     icon('plane') +
-    ' BELL ISLAND</span><div>' +
+    ' BELL ISLAND</span>' +
+    '<a class="coffee" href="https://buymeacoffee.com/nearbycoder" target="_blank" rel="noopener noreferrer" title="Open nearbycoder’s Buy Me a Coffee page in a new tab"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h1a3 3 0 0 1 0 6h-1M8 3v2M13 3v2"/></svg>Buy me a coffee</a>' +
+    '<div>' +
     small('album', 'Photo album', 'album') +
     small('settings', 'Settings', 'settings') +
     small('sound', app.book.options.mute ? 'Unmute' : 'Mute', app.book.options.mute ? 'mute' : 'audio') +
