@@ -900,6 +900,18 @@ footer div div {
   justify-content: space-between;
   gap: 1.73em;
 }
+footer .width > div {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+}
+footer .coffee {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  min-height: 40px;
+  white-space: nowrap;
+}
 footer .width {
   padding-block: 2.25em;
 }

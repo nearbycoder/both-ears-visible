@@ -1661,3 +1661,76 @@ input[type='range'] {
   position: absolute;
   inset: -0.48em -0.35em;
 }
+.ticketfoot .coffee {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 0.38em;
+  min-height: 40px;
+  font-weight: 800;
+  font-size: 0.91em;
+  text-underline-offset: 0.2em;
+}
+.ticketfoot .coffee svg {
+  width: 1.28em;
+  height: 1.28em;
+}
+.ticketfoot .coffee:hover {
+  color: #8d2216;
+}
+@media (max-width: 700px) {
+  .ticketfoot > span {
+    display: none;
+  }
+  .ticketfoot .coffee {
+    font-size: clamp(12px, 3vw, 15px);
+  }
+}
+@media (max-width: 350px) {
+  .ticketfoot {
+    padding-inline: 0.68em;
+  }
+  .ticketfoot div {
+    gap: 0.4em;
+  }
+  .ticketfoot .smallbtn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+@media (orientation: portrait) and (max-width: 630px) and (max-height: 640px) {
+  #paper:has(.boarding) {
+    font-size: clamp(13px, 2.8dvh, 16px);
+  }
+  .boarding .keyart {
+    height: 15dvh;
+  }
+  .boarding .copy {
+    padding-block: 0.95em;
+    gap: 0.72em;
+  }
+  .ticketfoot {
+    padding-block: 0.42em;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .boarding .ribbon {
+    padding-block: 0.44em;
+  }
+  .boarding .copy {
+    padding-block: 0.64em;
+    gap: 0.52em;
+  }
+  .boarding h2 {
+    font-size: 2.74em;
+  }
+  .boarding .start-choices .action {
+    font-size: 1.25em;
+  }
+  .ticketfoot {
+    padding-block: 0.23em;
+  }
+  .ticketfoot .coffee {
+    min-height: 34px;
+  }
+}
