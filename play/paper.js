@@ -337,7 +337,7 @@ function checking(app, e) {
 }
 function memory() {
   return (
-    '<div class="keepsake"><figure class="old"><img src="../art/ears.webp" alt="Mum looks down. At the bottom of her old passport photo, two little ears poke into the frame."><figcaption>Mum &amp; Bev · Bell Island</figcaption></figure>' +
+    '<div class="keepsake"><figure class="old"><img width="860" height="860" src="../art/ears.webp" alt="Mum looks down. At the bottom of her old passport photo, two little ears poke into the frame."><figcaption>Mum &amp; Bev · Bell Island</figcaption></figure>' +
     '<div class="copy">' +
     tag('Thirty years ago') +
     title('The first photo') +
@@ -364,7 +364,7 @@ function landing() {
 function postcard(app, archived = false) {
   return (
     (archived ? close() : '') +
-    '<div class="keepsake"><figure class="old"><img id="home-photo" src="../art/home.webp" alt="Bev and her mum lean together, necks forming a heart on the pier at Bell Island."><figcaption>Both of us · Bell Island</figcaption></figure>' +
+    '<div class="keepsake"><figure class="old"><img id="home-photo" width="1448" height="1086" src="../art/home.webp" alt="Bev and her mum lean together, necks forming a heart on the pier at Bell Island."><figcaption>Both of us · Bell Island</figcaption></figure>' +
     '<div class="copy">' +
     tag('Home at last') +
     title('All four ears.') +
@@ -417,6 +417,9 @@ export function showPaper(app) {
   const el = app.dialog,
     name = app.page;
   const entry = name === 'single' ? app.book.prints[app.index] : app.run.entry;
+  // Warm each print one scene ahead without loading the ending on the title screen.
+  if (name === 'checking' && !entry.mode) new Image().src = '../art/ears.webp';
+  if (name === 'memory') new Image().src = '../art/home.webp';
   const main = pages[name](app, name === 'arrival' ? false : entry);
   el.innerHTML = '<div class="card" data-card="' + name + '">' + main + '</div>';
   if (['reject', 'checking', 'single'].includes(name)) {
@@ -460,7 +463,21 @@ export function downloadPrint(app) {
 }
 export async function saveReunion(app) {
   const photo = app.dialog.querySelector('#home-photo');
-  await photo.decode();
+  const button = app.dialog.querySelector('[data-action="download-family"]');
+  if (button.getAttribute('aria-busy') === 'true') return;
+  button.setAttribute('aria-busy', 'true');
+  const label = button.querySelector('span');
+  label.setAttribute('aria-live', 'polite');
+  if (photo.complete && !photo.naturalWidth) photo.src = '../art/home.webp';
+  try {
+    await photo.decode();
+  } catch {
+    label.textContent = 'Try again';
+    return;
+  } finally {
+    button.removeAttribute('aria-busy');
+  }
+  label.textContent = 'Save photo';
   const el = canvas(1536, 1280),
     c = setup(el.getContext('2d'));
   c.fillStyle = bone;
