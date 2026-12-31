@@ -2,7 +2,7 @@ Both Ears Visible (2026) by nearbycoder
 https://github.com/nearbycoder/both-ears-visible
 
 Code under the MIT license in Game-MIT.txt. The WebAssembly runtime
-is part of Blood 0.0.24 by Anomaly. Its notice is in Blood-MIT.txt.
+is part of Blood 0.0.28 by Anomaly. Its notice is in Blood-MIT.txt.
 
 Original art, writing, audio and the trailer are offered under
 CC BY 4.0 to the extent nearbycoder holds the applicable rights.
