@@ -2,12 +2,12 @@
 # Pin the compiler and isolate each checkout’s compiler store and cache.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-blood=${BLOOD_BIN:-"$HOME/.blood/toolchains/v0.0.24/blood"}
-if [[ ! -x "$blood" ]] || [[ $("$blood" --version) != 'blood 0.0.24 '* ]]; then
-  echo 'Set BLOOD_BIN to the absolute path of Blood 0.0.24. See README.md.' >&2
+blood=${BLOOD_BIN:-"$HOME/.blood/toolchains/v0.0.28/blood"}
+if [[ ! -x "$blood" ]] || [[ $("$blood" --version) != 'blood 0.0.28 '* ]]; then
+  echo 'Set BLOOD_BIN to the absolute path of Blood 0.0.28. See README.md.' >&2
   exit 1
 fi
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/both-ears-visible/0.0.24/$(printf %s "$root" | cksum | cut -d " " -f1)"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/both-ears-visible/0.0.28/$(printf %s "$root" | cksum | cut -d " " -f1)"
 export BLOOD_DB="$cache/db" XDG_CACHE_HOME="$cache/cache"
 export BLOOD_CPU="-mno-simd128"
 unset BLOOD_DAEMON

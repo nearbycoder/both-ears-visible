@@ -43,7 +43,7 @@ The [720p web edition](../public/media/trailer-720.mp4) is a two-pass [FFmpeg tr
 
 ## Third-party notices
 
-- [Blood](https://blood-lang.org/) 0.0.24 compiled the simulation. Its WebAssembly runtime carries the [Anomaly MIT notice](../public/licenses/Blood-MIT.txt).
+- [Blood](https://blood-lang.org/) 0.0.28 compiled the simulation. Its WebAssembly runtime carries the [Anomaly MIT notice](../public/licenses/Blood-MIT.txt).
 - The local Latin WOFF2 fonts are distributed by [Fontsource](https://fontsource.org/) under the SIL Open Font License 1.1. Each link points to its copyright and license text. [Lilita One](../public/fonts/lilita-one-OFL.txt) is by Juan Montoreano, [Barlow Condensed](../public/fonts/barlow-condensed-OFL.txt) by the Barlow Project Authors, [DM Sans](../public/fonts/dm-sans-OFL.txt) by the DM Sans Project Authors and [Space Mono](../public/fonts/space-mono-OFL.txt) by the Space Mono Project Authors.
 - Playwright, Prettier, Node.js, Clang, LLD, FFmpeg and browser binaries are development tools. The playable site ships as static assets. No third-party CDN, ad service, account or online model is needed to play.
 

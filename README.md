@@ -43,7 +43,7 @@ The compiled WebAssembly module, fonts and media are checked in. With Node.js 22
 
 ### Rebuild and verify
 
-Install [Blood 0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24), Clang, LLD with `wasm-ld`, Node.js and FFmpeg with `ffprobe`. If Blood is already installed, `blood toolchain install 0.0.24` installs the pinned compiler alongside other versions. The build script uses `$HOME/.blood/toolchains/v0.0.24/blood` by default. To point it at a standalone copy, set `BLOOD_BIN` to the binary's absolute path. A separate compiler store and cache are selected per checkout.
+Install [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), Clang, LLD with `wasm-ld`, Node.js and FFmpeg with `ffprobe`. If Blood is already installed, `blood toolchain install 0.0.28` installs the pinned compiler alongside other versions. The build script uses `$HOME/.blood/toolchains/v0.0.28/blood` by default. To point it at a standalone copy, set `BLOOD_BIN` to the binary's absolute path. A separate compiler store and cache are selected per checkout.
 
 ```sh
 npm ci
